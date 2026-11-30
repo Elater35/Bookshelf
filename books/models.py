@@ -1,18 +1,29 @@
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
+from unidecode import unidecode
 
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Назва категорії")
     description = models.TextField(null=True, blank=True, verbose_name="Опис категорії")
-    slug = models.SlugField(max_length=100, unique=True, verbose_name="URL-слаг")
-
-    def __str__(self) -> str:
-        return self.name
+    slug = models.SlugField(max_length=100, unique=True, blank=True, verbose_name="URL-слаг")
 
     class Meta:
         verbose_name = "Категорія"
         verbose_name_plural = "Категорії"
         ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(unidecode(self.name))
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse('books:category_detail', kwargs={'pk': self.pk})
 
 
 class Book(models.Model):
