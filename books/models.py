@@ -33,7 +33,7 @@ class Book(models.Model):
     description = models.TextField(null=True, blank=True, verbose_name="Опис")
     stock = models.IntegerField(default=0, verbose_name="Кількість на складі")
 
-    category = models.ForeignKey(Category, on_delete=models.CASCADE,
+    category = models.ForeignKey('books.Category', on_delete=models.PROTECT,
                                  related_name='books', verbose_name="Категорія")
 
     def __str__(self) -> str:

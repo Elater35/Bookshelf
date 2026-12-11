@@ -1,4 +1,6 @@
+from django.contrib import messages
 from django.http import HttpResponse
+from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
@@ -36,21 +38,43 @@ class CategoryDetailView(DetailView):
     template_name = 'books/category_detail.html'
 
 
-class CategoryCreateView(CreateView):
+class CategoryCreateView(SuccessMessageMixin, CreateView):
     model = Category
+    form_class = CategoryForm
     template_name = 'books/category_create.html'
-    form_class = CategoryForm
     success_url = reverse_lazy('books:category')
 
+    def get_success_message(self, cleaned_data):
+        message = 'Категорію {name} успішно створено'
+        return message.format(**cleaned_data)
 
-class CategoryUpdateView(UpdateView):
+class CategoryUpdateView(SuccessMessageMixin, UpdateView):
     model = Category
-    template_name = 'books/category_update.html'
     form_class = CategoryForm
+    template_name = 'books/category_update.html'
     success_url = reverse_lazy('books:category')
+
+    def get_success_message(self, cleaned_data):
+        message = 'Категорію {name} успішно відредаговано'
+        return message.format(**cleaned_data)
 
 
 class CategoryDeleteView(DeleteView):
     model = Category
     template_name = 'books/category_delete.html'
     success_url = reverse_lazy('books:category')
+
+    def form_valid(self, form):
+        # Спочатку виконуємо видалення об'єкта через super()
+        response = super().form_valid(form)
+
+        # Формуємо повідомлення, беручи ім'я безпосередньо з об'єкта
+        success_message = self.get_success_message({'name': self.object.name})
+
+        if success_message:
+            messages.success(self.request, success_message)
+        return response
+
+    def get_success_message(self, cleaned_data):
+        message = 'Категорія {name} успішно видалена'
+        return message.format(**cleaned_data)
