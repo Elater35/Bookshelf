@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Книги{% endblock %}
+
+{% block content %}
+<h1 class="text-center my-4">Книги</h1>
+
+<div class="row">
+    {% for object in object_list %}
+        <div class="col-sm-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'books:book_detail' pk=object.id %}">
+                            {{ object.title }}
+                        </a>
+                    </h5>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">
+                        Ціна: {{ object.price }} грн.
+                    </h6>
+                    <p class="card-text">
+                        {{ object.description|truncatewords:15 }}
+                    </p>
+                    <a href="{% url 'books:category_detail' pk=object.category.id %}">
+                            #{{ object.category.name }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

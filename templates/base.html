@@ -1,3 +1,8 @@
+{% url 'books:category' as category_home_url %}
+{% url 'books:book' as book_home_url %}
+{% url 'books:category_create' as category_create_url %}
+{% url 'books:book_create' as book_create_url %}
+
 <!doctype html>
 <html lang="uk">
   <head>
@@ -14,7 +19,7 @@
 
         <nav class="navbar navbar-expand-lg" style="background-color: #e3f2fd;">
           <div class="container-fluid">
-            <a class="navbar-brand" href="#">Навігація</a>
+            <a class="navbar-brand" href="">BOOKSHELF</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
               <span class="navbar-toggler-icon"></span>
             </button>
@@ -24,19 +29,21 @@
                   <a class="nav-link active" href="{% url 'books:index' %}">Головна</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="{% url 'books:category' %}">Категорії</a>
+                    <a class="nav-link {% if request.path == category_home_url %} active {% endif %}"
+                    href="{{ category_home_url }}">Категорії</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="/about">Про нас</a>
+                  <a class="nav-link {% if request.path == book_home_url %} active {% endif %}"
+                    href="{{ book_home_url }}">Книги</a>
                 </li>
                 <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                    Більше
-                  </a>
-                  <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#">Контакти</a></li>
-                    <li><a class="dropdown-item" href="#">Галерея</a></li>
-                  </ul>
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Створення
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'books:category_create' %}">Категорії</a></li>
+                        <li><a class="dropdown-item" href="{% url 'books:book_create' %}">Книги</a></li>
+                    </ul>
                 </li>
               </ul>
             </div>

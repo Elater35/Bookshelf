@@ -9,7 +9,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
-    list_display = ('title', 'author', 'price', 'stock', 'category')
+    list_display = ('title', 'author', 'price', 'in_stock', 'stock', 'category')
     list_filter = ('category', 'author', 'stock')
     search_fields = ('title', 'author', 'description')
     list_editable = ('price', 'stock')

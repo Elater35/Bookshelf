@@ -1,6 +1,7 @@
-from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
+from django.core.exceptions import ValidationError
+from django.db import models
 from unidecode import unidecode
 
 
@@ -31,6 +32,7 @@ class Book(models.Model):
     author = models.CharField(max_length=100, verbose_name="Автор")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Ціна")
     description = models.TextField(null=True, blank=True, verbose_name="Опис")
+    in_stock = models.BooleanField(default=True, verbose_name="Наявність на складі")
     stock = models.IntegerField(default=0, verbose_name="Кількість на складі")
 
     category = models.ForeignKey('books.Category', on_delete=models.PROTECT,
@@ -39,7 +41,16 @@ class Book(models.Model):
     def __str__(self) -> str:
         return self.title
 
+    def clean(self):
+        if self.price <= 0:
+            raise ValidationError('Ціна має бути більшою за 0!')
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
     class Meta:
         verbose_name = "Книга"
-        verbose_name_plural = "Книги"
+        verbose_name_plural = "Книга"
         ordering = ["title"]
